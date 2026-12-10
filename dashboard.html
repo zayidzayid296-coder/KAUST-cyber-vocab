@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة مصطلحات KAUST والكويزات</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #020617;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #38bdf8;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .btn-primary { background: #0284c7; color: #fff; padding: 9px 15px; }
+    .btn-success { background: #10b981; color: #052e16; padding: 9px 15px; }
+    .btn-warn { background: #f59e0b; color: #1f1400; padding: 9px 15px; }
+    .btn-ghost { background: #1e293b; color: #cbd5e1; padding: 9px 14px; border: 1px solid #334155; }
+
+    .chapters-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .chap-tab {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #1e293b;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .chap-tab.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #1e293b;
+    }
+    .mode-btn.active {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .add-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      direction: ltr;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 12px;
+      text-align: right;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 15px;
+    }
+    .en-cell {
+      direction: ltr;
+      text-align: left;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .ar-cell {
+      cursor: pointer;
+    }
+    .del-btn {
+      background: transparent;
+      color: #ef4444;
+      font-size: 16px;
+    }
+
+    /* تنسيق الكويز */
+    .hidden { display: none !important; }
+    .quiz-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+    select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    .quiz-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+    .quiz-progress {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .quiz-prompt {
+      font-size: 26px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin: 18px 0 24px;
+      padding: 18px;
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .option-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #334155;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 10px;
+      transition: 0.15s;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+    }
+    .option-btn.correct {
+      background: #065f46;
+      border-color: #10b981;
+      color: #fff;
+    }
+    .option-btn.wrong {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🛡️ قاموس KAUST للأمن السيبراني — الواجهة الكاملة</h1>
+        <small style="color:#94a3b8;">متزامن تلقائياً مع الإضافة العائمة في المتصفح</small>
+      </div>
+      <div class="top-actions">
+        <button id="export-csv-btn" class="btn-ghost">📥 تصدير Excel/CSV</button>
+      </div>
+    </header>
+
+    <div class="chapters-bar" id="chapters-bar"></div>
+
+    <div class="mode-switch">
+      <button id="tab-list-btn" class="mode-btn active">📚 جدول الكلمات المحفوظة</button>
+      <button id="tab-quiz-btn" class="mode-btn">🎯 اختبار نفسك (كويز اختيار من متعدد)</button>
+    </div>
+
+    <!-- قسم الجدول -->
+    <div id="list-section" class="card">
+      <div class="add-row">
+        <input id="new-word-input" type="text" placeholder="أضف مصطلحاً إنجليزياً جديداً هنا..." />
+        <button id="new-add-btn" class="btn-success">ترجم وأضف</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left; width:45%;">المصطلح (English)</th>
+            <th style="width:48%;">المعنى (اضغط للتعديل)</th>
+            <th style="width:7%;">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="vocab-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- قسم الكويز -->
+    <div id="quiz-section" class="card hidden">
+      <div class="quiz-controls">
+        <label>نوع الاختبار:</label>
+        <select id="quiz-direction">
+          <option value="en-to-ar">يعطيك الكلمة بالإنجليزي ⬅️ وتختار المعنى بالعربي</option>
+          <option value="ar-to-en">يعطيك المعنى بالعربي ⬅️ وتختار الكلمة بالإنجليزي</option>
+        </select>
+        <label>نطاق الأسئلة:</label>
+        <select id="quiz-scope">
+          <option value="current">الشابتر المحدد فقط</option>
+          <option value="all">جميع الشباتر (مراجعة شاملة)</option>
+        </select>
+        <button id="start-quiz-btn" class="btn-primary">بدء / إعادة الاختبار</button>
+      </div>
+
+      <div id="quiz-body" class="quiz-box"></div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

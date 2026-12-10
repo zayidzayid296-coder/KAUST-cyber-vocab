@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قاموس مصطلحات KAUST - نسخة الويب</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body.web-mode {
+      margin: 0;
+      min-height: 100vh;
+      background: #020617;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 16px;
+    }
+    body.web-mode #kvw-toggle-btn,
+    body.web-mode #kvw-quick-grab,
+    body.web-mode #kvw-close-btn {
+      display: none !important;
+    }
+    body.web-mode #kvw-window {
+      position: static;
+      width: 100%;
+      max-width: 820px;
+      max-height: none;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    body.web-mode #kvw-header {
+      cursor: default;
+      padding: 14px 18px;
+    }
+    body.web-mode #kvw-header span {
+      font-size: 16px;
+    }
+    body.web-mode #kvw-chapters {
+      padding: 10px 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    body.web-mode .kvw-chap-btn {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+    body.web-mode #kvw-input-area {
+      padding: 12px 14px;
+    }
+    body.web-mode #kvw-word-input {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    body.web-mode #kvw-table-wrap {
+      max-height: 62vh;
+    }
+    body.web-mode #kvw-table {
+      font-size: 14px;
+    }
+    body.web-mode #kvw-table td,
+    body.web-mode #kvw-table th {
+      padding: 10px 12px;
+    }
+  </style>
+</head>
+<body class="web-mode">
+  <div id="kvw-window">
+    <div id="kvw-header">
+      <span>🛡️ مصطلحات KAUST - واجهة الويب (<span id="kvw-active-label">CP1</span>)</span>
+      <div class="kvw-head-btns">
+        <button id="kvw-export-btn" title="تصدير CSV">تصدير CSV</button>
+        <button id="kvw-close-btn" style="display:none;">✕</button>
+      </div>
+    </div>
+    <div id="kvw-chapters"></div>
+    <div id="kvw-input-area">
+      <input id="kvw-word-input" type="text" placeholder="Paste English word or cybersecurity term..." />
+      <button id="kvw-add-btn">ترجم وأضف</button>
+    </div>
+    <div id="kvw-toolbar">
+      <span id="kvw-count">0 كلمة في CP1</span>
+      <button id="kvw-quiz-btn">👁️ وضع الاختبار</button>
+    </div>
+    <div id="kvw-table-wrap">
+      <table id="kvw-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;">English</th>
+            <th>الترجمة</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="kvw-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CHAPTERS = ["CP1", "CP2", "CP3", "CP4", "CP5", "CP6", "CP7", "CP8"];
+      const STORAGE_KEY = "kaust_cyber_vocab_web_v1";
+      let currentChapter = "CP1";
+      let quizMode = false;
+      let vocabData = {
+        CP1: [], CP2: [], CP3: [], CP4: [],
+        CP5: [], CP6: [], CP7: [], CP8: []
+      };
+
+      const chaptersBar = document.getElementById("kvw-chapters");
+      const wordInput = document.getElementById("kvw-word-input");
+      const addBtn = document.getElementById("kvw-add-btn");
+      const tbody = document.getElementById("kvw-tbody");
+      const countLabel = document.getElementById("kvw-count");
+      const activeLabel = document.getElementById("kvw-active-label");
+      const quizBtn = document.getElementById("kvw-quiz-btn");
+      const exportBtn = document.getElementById("kvw-export-btn");
+
+      CHAPTERS.forEach((cp) => {
+        const btn = document.createElement("button");
+        btn.className = "kvw-chap-btn" + (cp === currentChapter ? " active" : "");
+        btn.textContent = cp;
+        btn.onclick = () => {
+          currentChapter = cp;
+          activeLabel.textContent = cp;
+          document.querySelectorAll(".kvw-chap-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderTable();
+        };
+        chaptersBar.appendChild(btn);
+      });
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            vocabData = { ...vocabData, ...JSON.parse(raw) };
+          }
+        } catch (err) {
+          console.error("Load error:", err);
+        }
+        renderTable();
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabData));
+      }
+
+      async function translateText(text) {
+        try {
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ar`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.responseData && data.responseData.translatedText) {
+            return data.responseData.translatedText;
+          }
+        } catch (err) {
+          console.error("Translation error:", err);
+        }
+        return "تعذرت الترجمة (اضغط للتعديل)";
+      }
+
+      async function addWord(rawText) {
+        const word = rawText.trim();
+        if (!word) return;
+        addBtn.disabled = true;
+        addBtn.textContent = "...";
+        const translation = await translateText(word);
+        vocabData[currentChapter].unshift({ en: word, ar: translation });
+        saveData();
+        renderTable();
+        wordInput.value = "";
+        addBtn.disabled = false;
+        addBtn.textContent = "ترجم وأضف";
+        wordInput.focus();
+      }
+
+      function renderTable() {
+        const list = vocabData[currentChapter] || [];
+        countLabel.textContent = `${list.length} كلمة في ${currentChapter}`;
+        tbody.innerHTML = "";
+
+        list.forEach((item, index) => {
+          const tr = document.createElement("tr");
+
+          const tdEn = document.createElement("td");
+          tdEn.className = "kvw-en";
+          tdEn.textContent = item.en;
+
+          const tdAr = document.createElement("td");
+          tdAr.className = "kvw-ar" + (quizMode ? " blurred" : "");
+          tdAr.textContent = item.ar;
+          tdAr.title = "اضغط لكشف الترجمة أو تعديلها";
+          tdAr.onclick = () => {
+            if (quizMode && !tdAr.classList.contains("revealed")) {
+              tdAr.classList.add("revealed");
+              return;
+            }
+            const edited = prompt(`تعديل ترجمة "${item.en}":`, item.ar);
+            if (edited !== null && edited.trim() !== "") {
+              vocabData[currentChapter][index].ar = edited.trim();
+              saveData();
+              renderTable();
+            }
+          };
+
+          const tdDel = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.className = "kvw-del-btn";
+          delBtn.textContent = "🗑";
+          delBtn.onclick = () => {
+            vocabData[currentChapter].splice(index, 1);
+            saveData();
+            renderTable();
+          };
+          tdDel.appendChild(delBtn);
+
+          tr.appendChild(tdEn);
+          tr.appendChild(tdAr);
+          tr.appendChild(tdDel);
+          tbody.appendChild(tr);
+        });
+      }
+
+      addBtn.onclick = () => addWord(wordInput.value);
+      wordInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addWord(wordInput.value);
+      });
+
+      quizBtn.onclick = () => {
+        quizMode = !quizMode;
+        quizBtn.textContent = quizMode ? "👁️ إظهار الكل" : "👁️ وضع الاختبار";
+        renderTable();
+      };
+
+      exportBtn.onclick = () => {
+        let csv = "\uFEFFChapter,English,Arabic\n";
+        CHAPTERS.forEach((cp) => {
+          (vocabData[cp] || []).forEach((item) => {
+            csv += `"${cp}","${item.en.replace(/"/g, '""')}","${item.ar.replace(/"/g, '""')}"\n`;
+          });
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "KAUST_Cyber_Vocab.csv";
+        link.click();
+      };
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>

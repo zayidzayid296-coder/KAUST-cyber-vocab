@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "KAUST Cyber Vocab Window",
+  "version": "2.0",
+  "description": "نافذة عائمة لترجمة وحفظ ومراجعة مصطلحات KAUST + موقع كامل وكويزات",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://api.mymemory.translated.net/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dashboard.html"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "all_frames": false
+    }
+  ]
+}

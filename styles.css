@@ -1,0 +1,212 @@
+#kvw-toggle-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483646;
+  background: #0f172a;
+  color: #38bdf8;
+  border: 2px solid #38bdf8;
+  border-radius: 50px;
+  padding: 10px 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+#kvw-window {
+  position: fixed;
+  bottom: 70px;
+  right: 20px;
+  width: 370px;
+  max-height: 520px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  z-index: 2147483647;
+  font-family: system-ui, -apple-system, Tahoma, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  direction: rtl;
+}
+
+#kvw-window.kvw-hidden {
+  display: none !important;
+}
+
+#kvw-header {
+  background: #1e293b;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move;
+  border-bottom: 1px solid #334155;
+  user-select: none;
+}
+
+#kvw-header span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.kvw-head-btns button {
+  background: #334155;
+  color: #f8fafc;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-right: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#kvw-chapters {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background: #0b1120;
+  overflow-x: auto;
+  border-bottom: 1px solid #1e293b;
+}
+
+.kvw-chap-btn {
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kvw-chap-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+#kvw-input-area {
+  padding: 8px;
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #1e293b;
+}
+
+#kvw-word-input {
+  flex: 1;
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  direction: ltr;
+  outline: none;
+}
+
+#kvw-add-btn {
+  background: #10b981;
+  color: #06281e;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#kvw-toolbar {
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111827;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+#kvw-quiz-btn {
+  background: #f59e0b;
+  color: #1f1400;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#kvw-table-wrap {
+  overflow-y: auto;
+  max-height: 310px;
+}
+
+#kvw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+#kvw-table th {
+  background: #1e293b;
+  color: #cbd5e1;
+  padding: 7px 8px;
+  text-align: right;
+  position: sticky;
+  top: 0;
+}
+
+#kvw-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #1e293b;
+  vertical-align: middle;
+}
+
+.kvw-en {
+  direction: ltr;
+  text-align: left;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.kvw-ar.blurred {
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.kvw-ar.blurred:hover,
+.kvw-ar.revealed {
+  filter: none;
+}
+
+.kvw-del-btn {
+  background: transparent;
+  color: #ef4444;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#kvw-quick-grab {
+  position: fixed;
+  z-index: 2147483647;
+  background: #0284c7;
+  color: #fff;
+  border: 1px solid #7dd3fc;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  display: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
